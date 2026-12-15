@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const analyze = require('./analyze');
+const {compare, compact} = require('./comparison');
+const baseline = compact(analyze('INFO ok\nERROR id=1 timeout\nWARN disk\nINFO ok'));
+const current = analyze('ERROR id=2 timeout\nERROR id=3 timeout\nERROR other\n' + 'INFO ok\n'.repeat(5));
+const rows = compare(baseline, current);
+assert.deepEqual(rows.map(r => r.change), ['New', 'Stable', 'Absent']);
+assert.deepEqual(rows.map(r => r.delta), [125, 0, -250]);
+assert(!JSON.stringify(baseline).includes('id=1'));
+assert.throws(() => compare(baseline, analyze('')));
+const single = compare(baseline, analyze('ERROR id=9 timeout'));
+assert.equal(single[0].change, 'Higher');
+assert.equal(single[0].delta, 750);
