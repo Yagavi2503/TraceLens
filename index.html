@@ -4,14 +4,22 @@
 <link href="styles.css" rel="stylesheet">
 <main><header><small>Incident review · On-device analysis</small><h1>TraceLens</h1><p>Compare two log windows and isolate changes in error frequency.</p></header>
 
-<section><h2>Inspect an event stream</h2>
-<label>Local log · up to 2 MiB <input type="file" id="file"></label>
+<nav><a href="#home">All tools</a><a href="#input">Input</a><a href="#patterns">Patterns</a><a href="#compare">Compare</a></nav><p id="origin" role="status"></p>
+<div id="start">
+<h2>What changed in your logs?</h2>
+<div class="paths">
+<a href="#input"><small>01 · Analyze</small><h2>Too many lines to scan?</h2>Load a local log and count errors, warnings and unrecognized events.</a>
+<a href="#patterns"><small>02 · Investigate</small><h2>Same timeout, different IDs?</h2>Group repeated failures and find the first occurrence.</a>
+<a href="#compare"><small>03 · Compare</small><h2>More errors after a release?</h2>Compare frequencies across two windows, even when traffic changes.</a>
+</div></div>
+<section data-screen="input" hidden><h2>Inspect an event stream</h2>
+<p>After analysis, open <a href="#patterns">Patterns</a> to investigate or <a href="#compare">Compare</a> to save a baseline.</p><label>Local log · up to 2 MiB <input type="file" id="file"></label>
 <textarea id="logs" rows="6" aria-label="Log lines" maxlength="2097152"></textarea>
 <button id="run">Analyze</button> <button id="demo">Sample incident</button> <button id="clear">Clear</button>
 <p id="status" role="status"></p></section>
-<div class="grid" id="cards"></div>
-<section>
-  <h2>Release comparison</h2>
+<div class="grid" data-screen="input" id="cards" hidden></div>
+<section data-screen="compare" hidden>
+  <h2>Release comparison</h2><p>Save an earlier window here, load a later log in <a href="#input">Input</a>, then return to compare. Or try the sample pair.</p>
   <p>Compare patterns per 1,000 nonblank events. Positive values indicate a higher frequency.</p>
   <button id="baseline">Save current baseline</button>
   <button id="example" class="secondary">Compare samples</button>
@@ -19,10 +27,10 @@
   <p id="notice" role="status"></p>
   <div id="changes"></div>
 </section>
-<section><h2>Recurring incidents</h2>
+<section data-screen="patterns" hidden><h2>Recurring incidents</h2>
 <select aria-label="Severity" id="filter"><option>All</option><option>Error</option><option>Warning</option></select>
 <input id="query" placeholder="Search patterns" aria-label="Search patterns">
-<button id="save">Export JSON</button><div id="report"></div></section>
+<p id="filterSummary"></p><button id="save">Export JSON</button><div id="report"></div></section>
 </main>
 <script src="analyze.js"></script>
 <script src="comparison.js"></script>

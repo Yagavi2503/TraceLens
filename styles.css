@@ -32,3 +32,21 @@ button:disabled { opacity: 0.55; cursor: wait; }
 button.secondary { background: white; border: 1px solid #bbb6d5; color: #43378f; }
 button:focus-visible { outline: 3px solid #ac7ee0; }
 header p { color: #d6dafa; margin-bottom: 0; }
+
+[hidden] {display:none!important}
+body {background:#f1f0fc}
+header {background:linear-gradient(110deg,#1c1641,#48349e);border:none}
+header small {color:#a5f0ec}
+header h1 {margin:0}
+nav {display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 30px}
+nav a {color:#443c75;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600}
+nav a[aria-current] {background:#33296f;color:white}
+.paths {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.paths a {background:#fff;border:1px solid #d8d3f3;border-top:5px solid #6f54df;border-radius:16px;color:#30345c;text-decoration:none;padding:26px}
+.paths a:nth-child(2) {border-top-color:#138880}
+.paths a:nth-child(3) {border-top-color:#d75977}
+.paths a:hover {box-shadow:0 8px 25px #26156718}
+.paths h2 {margin:18px 0 10px;line-height:1.25}
+.paths small {color:#514b84}
+textarea {background:#171531;color:#cdf7fa;font:15px/1.6 monospace}
+#origin {font-weight:600;color:#514b84}

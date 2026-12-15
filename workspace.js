@@ -31,6 +31,7 @@ function patterns() {
   for (const group of groups.slice(0, 100)) {
     row('report', group.count + ' × ' + group.key, 'First event ' + group.first + ' · ' + group.hint);
   }
+  $('filterSummary').textContent = groups.length + ' patterns · showing up to 100';
   $('status').textContent = groups.length + ' patterns · up to 100 shown · ' + report.unknown + ' unrecognized events';
 }
 
@@ -60,6 +61,8 @@ function run(text, useExample = false) {
   $('logs').value = text;
   lastInput = text;
   report = analyze(text);
+  $('origin').textContent = (useExample ? 'Sample comparison' : text === sample ? 'Sample incident' : 'Current input') +
+    ' · ' + report.total + ' events · ' + report.errors + ' errors · ' + report.warnings + ' warnings';
   $('cards').innerHTML = ['total', 'errors', 'warnings'].map(key =>
     `<div class="card"><small>${key}</small><strong>${report[key]}</strong></div>`).join('');
   $('filter').value = 'All';
@@ -128,3 +131,17 @@ $('save').onclick = () => {
 $('demo').onclick = () => run(sample);
 run(sample);
 persist('get');
+
+function showScreen() {
+  const name = location.hash.slice(1);
+  const active = ['input', 'patterns', 'compare'].includes(name) ? name : 'home';
+  $('start').hidden = active !== 'home';
+  $('origin').hidden = active === 'home';
+  for (const el of document.querySelectorAll('[data-screen]')) el.hidden = el.dataset.screen !== active;
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', showScreen);
+showScreen();
