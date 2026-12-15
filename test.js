@@ -1,0 +1,7 @@
+const assert = require('node:assert/strict')
+const analyze = require('./analyze')
+const result = analyze('INFO start\nERROR id=123 timeout 42ms\n{"level":"error","msg":"id=abc timeout 44ms"}\nWARN disk\n{broken\n')
+assert.deepEqual([result.total,result.errors,result.warnings,result.unknown],[5,2,1,1])
+assert.equal(result.groups[0].count,2)
+assert.equal(analyze('ERROR HTTP 500\nERROR HTTP 503').groups.length,2)
+assert.equal(analyze('').total,0)
