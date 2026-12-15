@@ -2,14 +2,24 @@
 
 **Did the release introduce a new error, or did traffic just double?** TraceLens normalizes changing request IDs and durations, then compares event frequencies across two log windows. Analysis and storage run inside the browser.
 
+## Where to start
+
+| Symptom | Screen | Next step |
+|---|---|---|
+| A deployment produced a wall of logs | Input | Load the earlier window. Check unrecognized lines before comparing counts. |
+| Request IDs change but errors look similar | Patterns | Search for timeout and inspect the first matching event. |
+| Errors doubled after an update | Compare | Save an earlier baseline, analyze the later input and compare rates per 1,000 events. |
+
+Switching screens keeps the current analysis in memory. A fresh page opens with a clearly labeled sample.
+
 ## Three-minute investigation
 
 Serve this directory with `python3 -m http.server 8010 --bind 127.0.0.1` and open http://127.0.0.1:8010 in a modern browser. No package install or backend is needed.
 
-1. Select **Compare samples**. The earlier five-event window contains one disk warning. The new five-event window includes two checkout errors and the same warning.
+1. Open **Compare** and select **Compare samples**. The earlier five-event window contains one disk warning. The new five-event window includes two checkout errors and the same warning.
 2. Inspect **New** for checkout timeout. Two occurrences out of five produce a change of **+400 per 1,000 events**. The disk frequency is stable, so it stays out of the change list.
-3. Select **Warning** to isolate disk messages in the current window. This filter only affects recurring incidents.
-4. For your own comparison, analyze an earlier log, save its baseline and analyze a later log. Clear removes the current input. Forget baseline removes the stored summary.
+3. Open **Patterns** and select **Warning** to isolate disk messages in the current window. This filter only affects recurring incidents.
+4. For your own comparison, open **Input** and analyze an earlier log, save its baseline and analyze a later log. Clear removes the current input. Forget baseline removes the stored summary.
 
 ## Processing model
 
