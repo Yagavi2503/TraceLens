@@ -1,14 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TraceLens</title>
-<style>
-*{box-sizing:border-box}body{--accent:#5043b6;margin:0;background:#f3f5f7;color:#19283c;font:16px/1.55 system-ui}
-main{width:min(1060px,92%);margin:36px auto}header,section,.card{border-radius:18px;padding:clamp(16px,3vw,32px);margin-bottom:18px;background:white;border:1px solid #dce2e8}
-header{background:#132235;color:white;border-top:5px solid var(--accent)}h1{font-size:clamp(30px,6vw,54px);letter-spacing:-.05em;margin:4px 0}h2{font-size:20px;margin:0 0 12px}small{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:14px}strong{display:block;font-size:32px;letter-spacing:-1px}button,input,select,textarea{font:inherit;border:1px solid #c3ccd6;border-radius:9px;padding:9px 13px;max-width:100%;margin:4px 0}
-button{background:var(--accent);border-color:transparent;color:white;cursor:pointer;font-weight:600}button:hover{filter:brightness(.87)}textarea{width:100%;font:14px/1.6 monospace}.row{padding:12px 0;border-bottom:1px solid #dde3ea;overflow-wrap:anywhere}.warn{color:#ad341d;font-weight:bold}svg{width:100%;background:linear-gradient(#fff,#eef2f5)}#status{font-weight:600}label{display:inline-block;margin-right:10px}p{overflow-wrap:anywhere}
-</style>
-<main><header><small>Incident review · On-device analysis</small><h1>TraceLens</h1></header>
+<link href="styles.css" rel="stylesheet">
+<main><header><small>Incident review · On-device analysis</small><h1>TraceLens</h1><p>Compare two log windows and isolate changes in error frequency.</p></header>
 
 <section><h2>Inspect an event stream</h2>
 <label>Local log · up to 2 MiB <input type="file" id="file"></label>
@@ -16,64 +10,22 @@ button{background:var(--accent);border-color:transparent;color:white;cursor:poin
 <button id="run">Analyze</button> <button id="demo">Sample incident</button> <button id="clear">Clear</button>
 <p id="status" role="status"></p></section>
 <div class="grid" id="cards"></div>
+<section>
+  <h2>Release comparison</h2>
+  <p>Compare patterns per 1,000 nonblank events. Positive values indicate a higher frequency.</p>
+  <button id="baseline">Save current baseline</button>
+  <button id="example" class="secondary">Compare samples</button>
+  <button id="forget" class="secondary">Forget baseline</button>
+  <p id="notice" role="status"></p>
+  <div id="changes"></div>
+</section>
 <section><h2>Recurring incidents</h2>
 <select aria-label="Severity" id="filter"><option>All</option><option>Error</option><option>Warning</option></select>
 <input id="query" placeholder="Search patterns" aria-label="Search patterns">
 <button id="save">Export JSON</button><div id="report"></div></section>
 </main>
 <script src="analyze.js"></script>
-<script>
-'use strict'
-const $ = id => document.getElementById(id)
-
-let result
-function render(){
-  const rows=result.groups.filter(r=>($('filter').value==='All'||!$('filter').value||r.category===$('filter').value)&&r.key.toLowerCase().includes($('query').value.toLowerCase()))
-  $('report').replaceChildren()
-  for(const row of rows.slice(0,100)){
-    const entry=document.createElement('div')
-    entry.className='row'
-    const label=document.createElement('b')
-    label.textContent=row.count+' × '+row.key
-    const note=document.createElement('div')
-    note.textContent='First event '+row.first+' · '+row.hint
-    entry.append(label,note)
-    $('report').append(entry)
-  }
-  $('status').textContent=rows.length+' matching patterns · showing up to 100 · '+result.unknown+' unrecognized lines'
-}
-function run(){
-  result=analyze($('logs').value)
-  $('cards').innerHTML=['total','errors','warnings'].map(k=>`<div class="card"><small>${k}</small><strong>${result[k]}</strong></div>`).join('')
-  $('filter').value='All'
-  $('query').value=''
-  render()
-}
-$('file').onchange=async e=>{
-  const f=e.target.files[0]
-  if(!f)return
-  if(f.size>2097152){$('status').textContent='File exceeds 2 MiB'; return}
-  $('logs').value=await f.text()
-  run()
-}
-$('run').onclick=run
-$('filter').onchange=$('query').oninput=render
-$('clear').onclick=()=>{$('logs').value=$('file').value='';run()}
-$('save').onclick=()=>{
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
-  a.download='incident-summary.json'
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
-$('demo').onclick=()=>{
-  $('logs').value=`12:00 INFO api ready
-12:01 ERROR checkout timeout request_id=435 3001ms
-12:02 WARN disk space below threshold
-{"level":"ERROR","message":"checkout timeout request_id=457 3512ms"}
-12:05 INFO queue drained`
-  run()
-}
-$('demo').onclick()
-
-</script></html>
+<script src="comparison.js"></script>
+<script src="archive.js"></script>
+<script src="workspace.js"></script>
+</html>
