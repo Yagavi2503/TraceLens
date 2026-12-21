@@ -47,3 +47,28 @@ node comparison.test.js
 ```
 
 Tests cover malformed input, grouping, stable rates at different volumes, HTTP code separation, missing groups and empty windows. [CI configuration](.github/workflows/check.yml)
+
+## Evidence-aware release comparison
+
+A raw frequency difference is useful for triage, but a few events can produce a
+large change per 1,000. TraceLens now shows an exploratory evidence label next
+to the effect size. Each pattern is tested against all other events with a
+probability-ordered, two-sided Fisher exact test; Holm adjustment includes
+every observed pattern from both windows, including stable rows hidden from
+the view. By default, adjusted p <= 0.05 and absolute rate change >= 5 per 1,000
+are both required for "Supported change". Smaller supported effects are labeled
+separately. An inconclusive result is not proof of no change. The threshold is
+an example practical rule, not a service-level target.
+
+The conditional exact test assumes events are exchangeable under the null.
+Production logs may contain repeated retries, correlated requests, sampling
+changes and bursty events. Treat labels as exploratory, not causal conclusions,
+and validate with request-level metrics and deployment context. Numerical
+summations use log probabilities and include near-tied tables conservatively.
+The browser implementation precomputes log factorials, then visits the possible
+pattern counts; validated disjoint groups bound total work by the event
+volumes plus sorting costs. No logs are transmitted or externally stored.
+
+Run node comparison.test.js to reproduce tests for sparse samples, known exact
+probabilities, stable frequencies under volume changes, Holm adjustment,
+practical effect thresholds and malformed baselines.

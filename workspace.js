@@ -46,12 +46,20 @@ function diff() {
   const label = example ? 'Sample baseline' : 'Local baseline';
   $('notice').textContent = label + ' · ' + base.total + ' events (' + base.unknown +
     ' unrecognized) compared with ' + report.total + ' current events · up to 100 changes';
-  const changes = compare(base, report).filter(item => item.change !== 'Stable');
+  let changes;
+  try {
+    changes = compare(base, report).filter(item => item.change !== 'Stable');
+  } catch {
+    $('notice').textContent = 'Invalid baseline or input. Forget the saved baseline, then analyze both windows again.';
+    return;
+  }
   if (!changes.length) $('changes').textContent = 'No frequency changes.';
   for (const item of changes.slice(0, 100)) {
     const delta = (item.delta > 0 ? '+' : '') + item.delta.toFixed(2);
     row('changes', item.change + ' · ' + item.key,
-      item.oldCount + ' → ' + item.count + ' occurrences · ' + delta + ' per 1,000 events');
+      item.oldCount + ' → ' + item.count + ' occurrences · ' + delta + ' per 1,000 events' +
+      ' · ' + item.evidence + ' · Holm adjusted p ' +
+      (item.adjustedP < 0.0001 ? '< 0.0001' : item.adjustedP.toFixed(4)));
   }
 }
 
