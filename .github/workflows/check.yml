@@ -10,5 +10,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node test.js && node comparison.test.js
-      - run: node --check workspace.js && node --check archive.js
+      - run: node test.js && node comparison.test.js && node spans.test.js
+      - run: node --check workspace.js && node --check archive.js && node --check span-ui.js

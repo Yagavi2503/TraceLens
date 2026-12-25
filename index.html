@@ -4,13 +4,14 @@
 <link href="styles.css" rel="stylesheet">
 <main><header><small>Incident review · On-device analysis</small><h1>TraceLens</h1><p>Compare two log windows and isolate changes in error frequency.</p></header>
 
-<nav><a href="#home">All tools</a><a href="#input">Input</a><a href="#patterns">Patterns</a><a href="#compare">Compare</a></nav><p id="origin" role="status"></p>
+<nav><a href="#home">All tools</a><a href="#input">Input</a><a href="#patterns">Patterns</a><a href="#compare">Compare</a><a href="#spans">Traces</a></nav><p id="origin" role="status"></p>
 <div id="start">
 <h2>What changed in your logs?</h2>
 <div class="paths">
 <a href="#input"><small>01 · Analyze</small><h2>Too many lines to scan?</h2>Load a local log and count errors, warnings and unrecognized events.</a>
 <a href="#patterns"><small>02 · Investigate</small><h2>Same timeout, different IDs?</h2>Group repeated failures and find the first occurrence.</a>
 <a href="#compare"><small>03 · Compare</small><h2>More errors after a release?</h2>Compare frequencies across two windows, even when traffic changes.</a>
+<a href="#spans"><small>Investigate traces</small><h2>Which operation took the time?</h2>Inspect span intervals and estimated self time without uploading trace data.</a>
 </div></div>
 <section data-screen="input" hidden><h2>Inspect an event stream</h2>
 <p>After analysis, open <a href="#patterns">Patterns</a> to investigate or <a href="#compare">Compare</a> to save a baseline.</p><label>Local log · up to 2 MiB <input type="file" id="file"></label>
@@ -31,9 +32,18 @@
 <select aria-label="Severity" id="filter"><option>All</option><option>Error</option><option>Warning</option></select>
 <input id="query" placeholder="Search patterns" aria-label="Search patterns">
 <p id="filterSummary"></p><button id="save">Export JSON</button><div id="report"></div></section>
+<section data-screen="spans" hidden><h2>Distributed trace inspector</h2>
+<p>Load normalized NDJSON spans with traceId, spanId, optional parentSpanId, name, service, startMs and endMs on a common clock. Files stay in memory on this device.</p>
+<label>Local trace file · up to 2 MiB <input type="file" id="spanFile" accept=".jsonl,.ndjson,.json,.txt"></label>
+<textarea id="spanInput" rows="6" maxlength="2097152" aria-label="Normalized trace spans"></textarea>
+<button id="spanRun">Analyze spans</button> <button id="spanSample">Try sample</button> <button id="spanClear">Clear</button>
+<p>Self time subtracts overlapping direct-child intervals once. It is not CPU time, exclusive latency across services or a critical path; missing or inconsistent trees suppress this estimate.</p>
+<p id="spanStatus" role="status"></p><div id="spanResults"></div></section>
 </main>
 <script src="analyze.js"></script>
 <script src="comparison.js"></script>
 <script src="archive.js"></script>
 <script src="workspace.js"></script>
+<script src="spans.js"></script>
+<script src="span-ui.js"></script>
 </html>

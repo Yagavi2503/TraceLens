@@ -72,3 +72,20 @@ volumes plus sorting costs. No logs are transmitted or externally stored.
 Run node comparison.test.js to reproduce tests for sparse samples, known exact
 probabilities, stable frequencies under volume changes, Holm adjustment,
 practical effect thresholds and malformed baselines.
+
+## On-device distributed trace inspector
+
+Open Traces, then paste or import normalized NDJSON (one JSON object per line).
+Required fields: traceId, spanId, name, service, startMs, endMs. parentSpanId is
+optional for roots. Times are finite nonnegative milliseconds on a shared clock.
+Try the built-in sample to inspect parallel spans. The analyzer computes observed
+wall-time envelopes and estimates self time by subtracting the union of direct
+child intervals, not their summed durations. Duplicate IDs, invalid records and
+oversized inputs are rejected; missing parents, multiple roots, cycles and
+out-of-parent timestamps suppress self-time ranking for that trace. A complete
+observed tree does not prove every span was captured. Clock skew, asynchronous
+work, undetected sampling and missing instrumentation limit interpretation.
+No critical-path or CPU-time claim is made. Maximum 2 MiB / 10,000 spans;
+the UI shows up to 100 traces and ten ranked spans per consistent trace.
+Raw span data stays in memory and is not saved to baseline storage.
+Run node spans.test.js for reproducible regression checks.

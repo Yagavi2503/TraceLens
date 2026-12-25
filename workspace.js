@@ -142,7 +142,7 @@ persist('get');
 
 function showScreen() {
   const name = location.hash.slice(1);
-  const active = ['input', 'patterns', 'compare'].includes(name) ? name : 'home';
+  const active = ['input', 'patterns', 'compare', 'spans'].includes(name) ? name : 'home';
   $('start').hidden = active !== 'home';
   $('origin').hidden = active === 'home';
   for (const el of document.querySelectorAll('[data-screen]')) el.hidden = el.dataset.screen !== active;
